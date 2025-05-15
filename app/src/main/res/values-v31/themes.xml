@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.App.Splash" parent="Theme.SplashScreen">
-        <!-- 全屏背景图 -->
-        <item name="android:windowSplashScreenBackground">@color/deepBlue</item>
-        <!-- 中心图标：若仅想用背景图片，可指定同一 drawable 或留空 -->
-        <item name="windowSplashScreenAnimatedIcon">@color/deepBlue</item>
-        <!-- 图标动画时长（可选） -->
-        <item name="android:windowSplashScreenAnimationDuration">0</item>
-        <!-- 启动后回到的主题 -->
-        <item name="postSplashScreenTheme">@style/Theme.App</item>\
+    <style name="Theme.App.Splash" parent="android:Theme.Material.Light.NoActionBar">
+<!--        &lt;!&ndash; 全屏背景图 &ndash;&gt;-->
+<!--        <item name="android:windowSplashScreenBackground">@color/deepBlue</item>-->
+<!--        &lt;!&ndash; 中心图标：若仅想用背景图片，可指定同一 drawable 或留空 &ndash;&gt;-->
+<!--        <item name="windowSplashScreenAnimatedIcon">@color/deepBlue</item>-->
+<!--        &lt;!&ndash; 图标动画时长（可选） &ndash;&gt;-->
+<!--        <item name="android:windowSplashScreenAnimationDuration">0</item>-->
+<!--        &lt;!&ndash; 启动后回到的主题 &ndash;&gt;-->
+<!--        <item name="postSplashScreenTheme">@style/Theme.App</item>\-->
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowBackground">@drawable/splash_background</item>
     </style>
 </resources>
