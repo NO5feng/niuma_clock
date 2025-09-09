@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">牛马时钟</string>
+    <string name="btn_core_jump">🐂 牛马中心</string>
+    <string name="tv_off_duty_time">距离下班还有</string>
+    <string name="title_activity_settings">SettingsActivity</string>
+    <string name="title_activity_dialog_money">DialogMoney</string>
 </resources>

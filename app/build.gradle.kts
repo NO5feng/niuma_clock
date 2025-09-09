@@ -59,7 +59,13 @@ android {
 }
 
 dependencies {
+    // 导航栏
+    implementation(libs.androidx.material)
+    implementation(libs.androidx.navigation.compose)
+    // Android 12+ SplashScreen API 设置冷启动页面
     implementation(libs.androidx.core.splashscreen)
+    // mmkv
+    implementation(libs.mmkv.static)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

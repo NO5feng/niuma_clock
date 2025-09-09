@@ -4,4 +4,7 @@
     <color name="white">#FFFFFFFF</color>
     <color name="deepBlue">#225399</color>
     <color name="moneyYellow">#fec803</color>
+    <color name="grey">#f6f6f6</color>
+    <color name="textGrey">#A8A8A8</color>
+    <color name="grey2">#f9f3ee</color>
 </resources>
