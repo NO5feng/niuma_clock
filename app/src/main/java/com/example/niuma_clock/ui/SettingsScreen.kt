@@ -32,11 +32,11 @@ import com.example.niuma_clock.ui.theme.Niuma_clockTheme
 @Composable
 fun SettingsUi(
     onClickMoney:() -> Unit, onClickDate:() -> Unit, onClickSystem:() -> Unit,
-    moneyText: String,
+    moneyText: String, dateText: String, systemText: String
 ) {
     val context = LocalContext.current
     val chineseFort = FontFamily(Font(R.font.text_font_chinese, FontWeight.Normal))
-    val backgroundColor = ContextCompat.getColor(context, R.color.deepBlue)
+    val blue = ContextCompat.getColor(context, R.color.deepBlue)
     val grey = ContextCompat.getColor(context, R.color.grey)
 
 
@@ -44,7 +44,7 @@ fun SettingsUi(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(backgroundColor))
+            .background(Color(blue))
     ) {
         Image(
             painter = painterResource(id = R.drawable.cattle),
@@ -115,7 +115,7 @@ fun SettingsUi(
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "9:00 - 18:00",
+                    text = dateText,
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -146,7 +146,7 @@ fun SettingsUi(
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "双休",
+                    text = systemText.toString(),
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -166,9 +166,11 @@ fun SettingsPreview() {
     Niuma_clockTheme {
         SettingsUi(
             onClickMoney = {},
-            onClickSystem = {},
             onClickDate = {},
-            moneyText = "9999"
+            onClickSystem = {},
+            moneyText = "9999",
+            dateText = "9:00 - 18:00",
+            systemText = "双休",
         )
     }
 }

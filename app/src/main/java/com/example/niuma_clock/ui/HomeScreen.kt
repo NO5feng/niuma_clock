@@ -54,21 +54,21 @@ fun HomeUi(onClickSettings:() -> Unit) {
     var todayText = remember { "五月 16 周五 工作日" }
 
     // 颜色
-    val backgroundColor = ContextCompat.getColor(context, R.color.deepBlue)
+    val blue = ContextCompat.getColor(context, R.color.deepBlue)
     val yellow = ContextCompat.getColor(context, R.color.moneyYellow)
     val grey = ContextCompat.getColor(context, R.color.grey)
     val topAppBarColors = TopAppBarDefaults.topAppBarColors(
-        containerColor = Color(backgroundColor),
+        containerColor = Color(blue),
         titleContentColor = Color.White,
-        scrolledContainerColor = Color(backgroundColor),
-        navigationIconContentColor = Color(backgroundColor),
-        actionIconContentColor = Color(backgroundColor)
+        scrolledContainerColor = Color(blue),
+        navigationIconContentColor = Color(blue),
+        actionIconContentColor = Color(blue)
     )
     val topBarBtnColor = ButtonColors(
         containerColor = Color.White,
-        contentColor = Color(backgroundColor),
-        disabledContainerColor = Color(backgroundColor),
-        disabledContentColor = Color(backgroundColor),
+        contentColor = Color(blue),
+        disabledContainerColor = Color(blue),
+        disabledContentColor = Color(blue),
     )
 
     var number by remember { mutableIntStateOf(12) }
@@ -87,7 +87,7 @@ fun HomeUi(onClickSettings:() -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(backgroundColor))
+            .background(Color(blue))
     ) {
         TopAppBar(
             title = {
@@ -242,7 +242,7 @@ fun HomeUi(onClickSettings:() -> Unit) {
                     modifier = Modifier.padding(top = 5.dp, bottom = 5.dp))
                 Text(
                     text = "时",
-                    color = Color(backgroundColor),
+                    color = Color(blue),
                     style = TextStyle(
                         fontFamily = chineseFort,
                     ),
@@ -263,7 +263,7 @@ fun HomeUi(onClickSettings:() -> Unit) {
                     modifier = Modifier.padding(top = 5.dp, bottom = 5.dp))
                 Text(
                     text = "分",
-                    color = Color(backgroundColor),
+                    color = Color(blue),
                     style = TextStyle(
                         fontFamily = chineseFort,
                     ),
@@ -284,7 +284,7 @@ fun HomeUi(onClickSettings:() -> Unit) {
                     modifier = Modifier.padding(top = 5.dp, bottom = 5.dp))
                 Text(
                     text = "秒",
-                    color = Color(backgroundColor),
+                    color = Color(blue),
                     style = TextStyle(
                         fontFamily = chineseFort,
                     ),

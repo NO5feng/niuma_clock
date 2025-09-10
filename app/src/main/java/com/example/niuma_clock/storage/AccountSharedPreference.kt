@@ -23,13 +23,13 @@ object AccountSharedPreference: ZSharedPreference(module = "Account") {
         setFloatValue(KEY_USER_WORKING_HOURS, date)
     }
 
-    fun getUserMonthlySystem(): Int {
-        return getIntValue(KEY_USER_WORKING_SYSTEM, 0)
+    fun getUserSystem(): String? {
+        return getStringValue(KEY_USER_WORKING_SYSTEM, "双休")
     }
 
-    fun setUserMonthlySystem(type: Int) {
+    fun setUserSystem(type: String) {
         // 默认 1：双休 2：单休 3：不休
-        setIntValue(KEY_USER_WORKING_SYSTEM, type)
+        setStringValue(KEY_USER_WORKING_SYSTEM, type)
     }
 
     fun getUserGoToWork(): String? {

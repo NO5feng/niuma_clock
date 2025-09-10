@@ -66,6 +66,8 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     // mmkv
     implementation(libs.mmkv.static)
+    // wheelPicker
+    implementation(libs.wheelpickercompose)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
