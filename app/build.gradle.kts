@@ -68,6 +68,11 @@ dependencies {
     implementation(libs.mmkv.static)
     // wheelPicker
     implementation(libs.wheelpickercompose)
+    // 网络请求与 JSON 解析
+    implementation(libs.okhttp)
+    implementation(libs.gson)
+    // 协程
+    implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

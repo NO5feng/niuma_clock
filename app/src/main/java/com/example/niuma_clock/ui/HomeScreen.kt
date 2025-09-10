@@ -1,8 +1,11 @@
 package com.example.niuma_clock.ui
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonColors
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -40,18 +44,44 @@ import androidx.core.content.ContextCompat
 import com.example.niuma_clock.R
 import com.example.niuma_clock.ui.icon.Settings
 import com.example.niuma_clock.ui.theme.Niuma_clockTheme
+import com.example.niuma_clock.utils.HolidayUtils.getDayDescription
 import com.example.niuma_clock.utils.numRoller.NumericRoller
 import kotlinx.coroutines.delay
 
+@RequiresApi(Build.VERSION_CODES.O)
+@Composable
+fun HomeScreenContainer(
+    loading: Boolean,
+    onClickSettings: () -> Unit
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        HomeUi(
+            onClickSettings = onClickSettings,
+            todayText = getDayDescription()
+        )
+
+        if (loading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.5f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(color = Color.White)
+            }
+        }
+    }
+}
+
+@RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeUi(onClickSettings:() -> Unit) {
+fun HomeUi(onClickSettings:() -> Unit, todayText: String) {
     val context = LocalContext.current
     // Text
     val topBarTitle = context.getString(R.string.app_name)
     val offDutyTimeText = context.getString(R.string.tv_off_duty_time)
     val chineseFort = FontFamily(Font(R.font.text_font_chinese, FontWeight.Normal))
-    var todayText = remember { "五月 16 周五 工作日" }
 
     // 颜色
     val blue = ContextCompat.getColor(context, R.color.deepBlue)
@@ -63,12 +93,6 @@ fun HomeUi(onClickSettings:() -> Unit) {
         scrolledContainerColor = Color(blue),
         navigationIconContentColor = Color(blue),
         actionIconContentColor = Color(blue)
-    )
-    val topBarBtnColor = ButtonColors(
-        containerColor = Color.White,
-        contentColor = Color(blue),
-        disabledContainerColor = Color(blue),
-        disabledContentColor = Color(blue),
     )
 
     var number by remember { mutableIntStateOf(12) }
@@ -394,12 +418,14 @@ fun HomeUi(onClickSettings:() -> Unit) {
     }
 }
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Preview(showBackground = true)
 @Composable
 fun MainPreview() {
     Niuma_clockTheme {
         HomeUi(
-            onClickSettings = {}
+            onClickSettings = {},
+            todayText = ""
         )
     }
 }
