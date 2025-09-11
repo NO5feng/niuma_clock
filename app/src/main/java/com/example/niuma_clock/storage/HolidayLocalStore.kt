@@ -2,12 +2,10 @@ package com.example.niuma_clock.storage
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import java.lang.String.format
 import com.tencent.mmkv.MMKV
-import java.util.Locale
 
 object HolidayLocalStore {
-    private val mmkv by lazy { MMKV.defaultMMKV()!! }
+    private val mmkv by lazy { MMKV.defaultMMKV() }
     private val gson = Gson()
 
     private fun keyFor(year: Int, month: Int): String {

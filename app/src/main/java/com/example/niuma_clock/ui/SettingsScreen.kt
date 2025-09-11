@@ -31,8 +31,9 @@ import com.example.niuma_clock.ui.theme.Niuma_clockTheme
 
 @Composable
 fun SettingsUi(
-    onClickMoney:() -> Unit, onClickDate:() -> Unit, onClickSystem:() -> Unit,
-    moneyText: String, dateText: String, systemText: String
+    onClickMoney:() -> Unit, onClickDate:() -> Unit,
+    onClickSystem:() -> Unit, onClickPaySalary:() -> Unit, onClickRestTime:() -> Unit,
+    moneyText: String, dateText: String, systemText: String, paySalaryDay: Int, restTime: String
 ) {
     val context = LocalContext.current
     val chineseFort = FontFamily(Font(R.font.text_font_chinese, FontWeight.Normal))
@@ -98,6 +99,37 @@ fun SettingsUi(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp)
+                    .background(
+                        shape = RoundedCornerShape(8.dp), // 圆角形状
+                        color = Color(grey)
+                    )
+                    .clickable { onClickPaySalary() }
+            ) {
+                Text(
+                    text = "发薪日：",
+                    style = TextStyle(
+                        fontFamily = chineseFort,
+                        fontSize=18.sp
+                    ),
+                    modifier = Modifier
+                        .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
+                )
+                Text(
+                    text = "$paySalaryDay 号",
+                    style = TextStyle(
+                        fontFamily = chineseFort,
+                        fontSize=18.sp
+                    ),
+                    modifier = Modifier
+                        .padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
+                )
+            }
+
+            Row (
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
                     .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
                     .background(
                         shape = RoundedCornerShape(8.dp), // 圆角形状
@@ -129,6 +161,37 @@ fun SettingsUi(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
+                    .background(
+                        shape = RoundedCornerShape(8.dp), // 圆角形状
+                        color = Color(grey)
+                    )
+                    .clickable { onClickRestTime() }
+            ) {
+                Text(
+                    text = "午休时间：",
+                    style = TextStyle(
+                        fontFamily = chineseFort,
+                        fontSize=18.sp
+                    ),
+                    modifier = Modifier
+                        .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
+                )
+                Text(
+                    text = "$restTime 小时",
+                    style = TextStyle(
+                        fontFamily = chineseFort,
+                        fontSize=18.sp
+                    ),
+                    modifier = Modifier
+                        .padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
+                )
+            }
+
+            Row (
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .fillMaxWidth()
                     .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 20.dp)
                     .background(
                         shape = RoundedCornerShape(8.dp), // 圆角形状
@@ -146,7 +209,7 @@ fun SettingsUi(
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = systemText.toString(),
+                    text = systemText,
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -168,9 +231,13 @@ fun SettingsPreview() {
             onClickMoney = {},
             onClickDate = {},
             onClickSystem = {},
+            onClickPaySalary = {},
+            onClickRestTime = {},
             moneyText = "9999",
             dateText = "9:00 - 18:00",
             systemText = "双休",
+            restTime = "2",
+            paySalaryDay = 5
         )
     }
 }

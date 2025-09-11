@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,7 +43,6 @@ import androidx.core.content.ContextCompat
 import com.example.niuma_clock.R
 import com.example.niuma_clock.ui.icon.Settings
 import com.example.niuma_clock.ui.theme.Niuma_clockTheme
-import com.example.niuma_clock.utils.HolidayUtils.getDayDescription
 import com.example.niuma_clock.utils.numRoller.NumericRoller
 import kotlinx.coroutines.delay
 
@@ -52,12 +50,21 @@ import kotlinx.coroutines.delay
 @Composable
 fun HomeScreenContainer(
     loading: Boolean,
-    onClickSettings: () -> Unit
+    onClickSettings: () -> Unit,
+    todayText: String,
+    hourlyWageText: String,
+    holidayText: String,
+    paySalaryDayText: Int,
+    monthlyIncomeText: String,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         HomeUi(
             onClickSettings = onClickSettings,
-            todayText = getDayDescription()
+            todayText = todayText,
+            hourlyWageText = hourlyWageText,
+            holidayText = holidayText,
+            paySalaryDayText = paySalaryDayText,
+            monthlyIncomeText = monthlyIncomeText
         )
 
         if (loading) {
@@ -76,7 +83,14 @@ fun HomeScreenContainer(
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeUi(onClickSettings:() -> Unit, todayText: String) {
+fun HomeUi(
+    onClickSettings:() -> Unit,
+    todayText: String,
+    hourlyWageText: String,
+    holidayText: String = "-",
+    paySalaryDayText: Int,
+    monthlyIncomeText: String = "0",
+) {
     val context = LocalContext.current
     // Text
     val topBarTitle = context.getString(R.string.app_name)
@@ -224,7 +238,7 @@ fun HomeUi(onClickSettings:() -> Unit, todayText: String) {
                     .padding()
             )
             Text(
-                text = "￥50",
+                text = "￥$hourlyWageText",
                 color = Color(yellow),
                 style = TextStyle(
                     fontFamily = chineseFort,
@@ -345,7 +359,7 @@ fun HomeUi(onClickSettings:() -> Unit, todayText: String) {
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "20  天",
+                    text = "$holidayText  天",
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -375,7 +389,7 @@ fun HomeUi(onClickSettings:() -> Unit, todayText: String) {
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "20  天",
+                    text = "$paySalaryDayText  天",
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -405,7 +419,7 @@ fun HomeUi(onClickSettings:() -> Unit, todayText: String) {
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "￥ 4700.00",
+                    text = "￥ $monthlyIncomeText",
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -425,7 +439,9 @@ fun MainPreview() {
     Niuma_clockTheme {
         HomeUi(
             onClickSettings = {},
-            todayText = ""
+            todayText = "",
+            hourlyWageText = "50",
+            paySalaryDayText = 9,
         )
     }
 }

@@ -22,18 +22,25 @@ object HolidayManager {
         val oldMonth = AccountSharedPreference.getMonthData()
         if (oldMonth != month) {
             // 删除旧的缓存
-            val currentYear = java.time.LocalDate.now().year
+            val currentYear = LocalDate.now().year
             HolidayLocalStore.deleteMonth(currentYear, oldMonth)
+            HolidayLocalStore.deleteMonth(currentYear, oldMonth+1)
         }
 
         // 3. 拉取新的数据
-        val fetched = HolidayRepository.fetchMonthData(year, month)
+        val monthData = HolidayRepository.fetchMonthData(year, month)
+        val nextMonthDate = HolidayRepository.fetchMonthData(year, month+1)
 
         // 4. 存储 & 更新当前月份记录
-        HolidayLocalStore.saveMonth(year, month, fetched)
+        HolidayLocalStore.saveMonth(year, month, monthData)
+        HolidayLocalStore.saveMonth(year, month+1, nextMonthDate)
         AccountSharedPreference.setMonthData(month)
 
-        return fetched
+        // 5. 统计工作日天数
+        val workDaysCount = monthData.count { it.status == 0 || it.status == 2 }
+        AccountSharedPreference.setWorkDay(workDaysCount)
+
+        return monthData
     }
 
     /**

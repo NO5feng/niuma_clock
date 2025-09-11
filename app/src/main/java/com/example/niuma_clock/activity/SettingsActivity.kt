@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.niuma_clock.activity.components.DialogDate
 import com.example.niuma_clock.activity.components.DialogMoney
+import com.example.niuma_clock.activity.components.DialogOneWheelPicker
 import com.example.niuma_clock.activity.components.DialogSystem
 import com.example.niuma_clock.storage.AccountSharedPreference
 import com.example.niuma_clock.ui.SettingsUi
@@ -29,14 +30,20 @@ class SettingsActivity : ComponentActivity() {
                 val showDateDialog = remember { mutableStateOf(false) }
                 val showMoneyDialog = remember { mutableStateOf(false) }
                 val showSystemDialog = remember { mutableStateOf(false) }
+                val showPaySalaryDialog = remember { mutableStateOf(false) }
+                val showRestTimeDialog = remember { mutableStateOf(false) }
 
                 SettingsUi(
                     onClickMoney = { showMoneyDialog.value = true },
                     onClickDate = { showDateDialog.value = true },
                     onClickSystem = { showSystemDialog.value = true },
+                    onClickPaySalary = { showPaySalaryDialog.value = true },
+                    onClickRestTime = { showRestTimeDialog.value = true },
                     moneyText = AccountSharedPreference.getUserMonthlySalary().toString(),
                     dateText = AccountSharedPreference.getUserGoToWork().toString() + " - " + AccountSharedPreference.getUserAfterWork().toString(),
-                    systemText = AccountSharedPreference.getUserSystem().toString()
+                    systemText = AccountSharedPreference.getUserSystem().toString(),
+                    paySalaryDay = AccountSharedPreference.getPaySalaryDay(),
+                    restTime  = AccountSharedPreference.getRestTime().toString()
                 )
 
                 if (showMoneyDialog.value) {
@@ -46,6 +53,17 @@ class SettingsActivity : ComponentActivity() {
                             showMoneyDialog.value = false
                         },
                         onCancel = { showMoneyDialog.value = false }
+                    )
+                }
+
+                if (showPaySalaryDialog.value) {
+                    DialogOneWheelPicker(
+                        onConfirm = { value ->
+                            val day = value as Int
+                            AccountSharedPreference.setPaySalaryDay(day)
+                            showPaySalaryDialog.value = false
+                        },
+                        onCancel = { showPaySalaryDialog.value = false }
                     )
                 }
 
@@ -59,6 +77,18 @@ class SettingsActivity : ComponentActivity() {
                             showDateDialog.value = false
                         },
                         onCancel = { showDateDialog.value = false }
+                    )
+                }
+
+                if (showRestTimeDialog.value) {
+                    DialogOneWheelPicker(
+                        onConfirm = { value ->
+                            val restTime = value as Float
+                            AccountSharedPreference.setRestTime(restTime)
+                            showRestTimeDialog.value = false
+                        },
+                        onCancel = { showRestTimeDialog.value = false },
+                        type = 1
                     )
                 }
 

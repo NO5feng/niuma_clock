@@ -7,9 +7,12 @@ object AccountSharedPreference: ZSharedPreference(module = "Account") {
     private const val KEY_USER_AFTER_WORK_DATE = "user_after_work_date"
     private const val KEY_USER_WORKING_SYSTEM = "user_working_system"
     private const val KEY_DATA_MONTH = "data_month"
+    private const val KEY_PAY_SALARY_DAY = "pay_salary_day"
+    private const val KEY_WORK_DAY = "work_day"
+    private const val KEY_REST_TIME = "rest_time"
 
     fun getUserMonthlySalary(): Int {
-        return getIntValue(KEY_USER_MONTHLY_SALARY, 0)
+        return getIntValue(KEY_USER_MONTHLY_SALARY, 3000)
     }
 
     fun setUserMonthlySalary(money: Int) {
@@ -29,7 +32,6 @@ object AccountSharedPreference: ZSharedPreference(module = "Account") {
     }
 
     fun setUserSystem(type: String) {
-        // 默认 1：双休 2：单休 3：不休
         setStringValue(KEY_USER_WORKING_SYSTEM, type)
     }
 
@@ -55,5 +57,29 @@ object AccountSharedPreference: ZSharedPreference(module = "Account") {
 
     fun setMonthData(month: Int) {
         setIntValue(KEY_DATA_MONTH, month)
+    }
+
+    fun getPaySalaryDay(): Int {
+        return getIntValue(KEY_PAY_SALARY_DAY, 5)
+    }
+
+    fun setPaySalaryDay(day: Int) {
+        setIntValue(KEY_PAY_SALARY_DAY, day)
+    }
+
+    fun getWorkDay(): Int {
+        return getIntValue(KEY_WORK_DAY, 20)
+    }
+
+    fun setWorkDay(day: Int) {
+        setIntValue(KEY_WORK_DAY, day)
+    }
+
+    fun getRestTime(): Float {
+        return getFloatValue(KEY_REST_TIME, 2.0f)
+    }
+
+    fun setRestTime(time: Float) {
+        setFloatValue(KEY_REST_TIME, time)
     }
 }

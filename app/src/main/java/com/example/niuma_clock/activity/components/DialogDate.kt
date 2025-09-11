@@ -37,6 +37,7 @@ import com.commandiron.wheel_picker_compose.WheelTimePicker
 import com.example.niuma_clock.R
 import com.example.niuma_clock.ui.theme.Niuma_clockTheme
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,8 +57,9 @@ fun DialogDate(
     val leftBorderColor = Color(blue)
     val rightBorderColor = Color(blue)
 
-    val initialStartTime = remember { LocalTime.parse(startTimeStr) }
-    val initialEndTime = remember { LocalTime.parse(endTimeStr) }
+    val formatter = DateTimeFormatter.ofPattern("H:mm")
+    val initialStartTime = remember { LocalTime.parse(startTimeStr, formatter) }
+    val initialEndTime = remember { LocalTime.parse(endTimeStr, formatter) }
     var startTime by remember { mutableStateOf(initialStartTime) }
     var endTime by remember { mutableStateOf(initialEndTime) }
 

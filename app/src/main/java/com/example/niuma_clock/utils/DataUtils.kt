@@ -1,10 +1,16 @@
 package com.example.niuma_clock.utils
 
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.example.niuma_clock.storage.AccountSharedPreference
+import com.example.niuma_clock.storage.HolidayDay
 import com.example.niuma_clock.storage.HolidayLocalStore
 import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 
@@ -21,12 +27,10 @@ object HolidayUtils {
         val month = date.monthValue
         val day = date.dayOfMonth
 
-        // 如果本地没有这个月份的数据，直接返回默认提示
         if (!HolidayLocalStore.hasMonth(year, month)) {
             return "${monthNames[month - 1]} $day ${date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.CHINA)} (无数据)"
         }
 
-        // 如果本地有，加载出来
         val days = HolidayLocalStore.loadMonth(year, month)
             ?: return "${monthNames[month - 1]} $day (解析失败)"
         val dayInfo = days.find { it.date == date.toString() }
@@ -52,4 +56,128 @@ object HolidayUtils {
 
         return "${monthNames[month - 1]} $day $week $statusStr"
     }
+
+    /**
+     * 获取下一个假期距离今天的天数字符串
+     * @return 例如 "0" 表示今天是假期，"2" 表示还有两天，查询不到时返回 "-"
+     */
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun getNextHolidayDaysStr(): String {
+        val today = LocalDate.now()
+        val currentMonthDays = HolidayLocalStore.loadMonth(today.year, today.monthValue)
+        val nextMonthDays = HolidayLocalStore.loadMonth(today.year, today.monthValue + 1)
+
+        if (currentMonthDays == null && nextMonthDays == null) return "-"
+
+        val allDays = (currentMonthDays.orEmpty() + nextMonthDays.orEmpty())
+        val userSystem = AccountSharedPreference.getUserSystem() ?: "双休"
+
+        fun isRestDay(day: HolidayDay): Boolean {
+            val date = LocalDate.of(day.year, day.month, day.day)
+            val weekday = date.dayOfWeek.value // 1=Mon ... 7=Sun
+
+            return when (userSystem) {
+                "双休" -> day.isCountryHoliday() || weekday == 6 || weekday == 7
+                "单休" -> day.isCountryHoliday() || weekday == 7
+                "核动力牛马 (不休息)" -> day.isCountryHoliday()
+                else -> day.isCountryHoliday() || weekday == 6 || weekday == 7
+            }
+        }
+
+        val nextHoliday = allDays
+            .filter { !LocalDate.of(it.year, it.month, it.day).isBefore(today) }
+            .firstOrNull { isRestDay(it) }
+
+        return nextHoliday?.let {
+            ChronoUnit.DAYS.between(today, LocalDate.of(it.year, it.month, it.day)).toString()
+        } ?: "-"
+    }
+
+    // 计算发薪日
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun daysUntilSalary(): Int {
+        val today = LocalDate.now()
+        val salaryDay = AccountSharedPreference.getPaySalaryDay()
+        val userSystem = AccountSharedPreference.getUserSystem() ?: "双休"
+
+        var nextSalaryDate = if (today.dayOfMonth <= salaryDay) {
+            today.withDayOfMonth(
+                if (salaryDay <= today.lengthOfMonth()) salaryDay else today.lengthOfMonth()
+            )
+        } else {
+            val nextMonth = today.plusMonths(1)
+            nextMonth.withDayOfMonth(
+                if (salaryDay <= nextMonth.lengthOfMonth()) salaryDay else nextMonth.lengthOfMonth()
+            )
+        }
+
+        while (true) {
+            val monthData = HolidayLocalStore.loadMonth(nextSalaryDate.year, nextSalaryDate.monthValue)
+            val dayInfo = monthData?.find { it.day == nextSalaryDate.dayOfMonth }
+            val weekday = nextSalaryDate.dayOfWeek.value
+
+            val isHoliday = when (userSystem) {
+                "双休" -> dayInfo?.isCountryHoliday() ?: (weekday == 6 || weekday == 7)
+                "单休" -> dayInfo?.isCountryHoliday() ?: (weekday == 7)
+                "核动力牛马 (不休息)" -> dayInfo?.isCountryHoliday() ?: false
+                else -> dayInfo?.isCountryHoliday() ?: (weekday == 6 || weekday == 7)
+            }
+
+            if (!isHoliday) break
+            nextSalaryDate = nextSalaryDate.minusDays(1)
+        }
+
+        return ChronoUnit.DAYS.between(today, nextSalaryDate).toInt()
+    }
+
+    /**
+     * 计算本月已赚工资（不包含今天）
+     */
+    @SuppressLint("DefaultLocale")
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun calculateEarnedSalary(): String {
+        val workDays = AccountSharedPreference.getWorkDay()
+        val monthlySalary = AccountSharedPreference.getUserMonthlySalary()
+
+        if (workDays <= 0) return "0.00"
+
+        val today = LocalDate.now().dayOfMonth
+        val daysWorked = today - 1
+
+        val dailySalary = monthlySalary.toDouble() / workDays
+        val earned = dailySalary * daysWorked
+
+        return String.format("%.2f", earned)
+    }
+
+    /**
+     * 计算时薪
+     */
+    @SuppressLint("DefaultLocale")
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun calculateHourlyRate(): String {
+        val startTimeStr = AccountSharedPreference.getUserGoToWork()
+        val endTimeStr = AccountSharedPreference.getUserAfterWork()
+
+        val formatter = DateTimeFormatter.ofPattern("H:mm")
+        val startTime = try { LocalTime.parse(startTimeStr, formatter) } catch (e: Exception) { return "0.00" }
+        val endTime = try { LocalTime.parse(endTimeStr, formatter) } catch (e: Exception) { return "0.00" }
+
+        var hoursWorked = java.time.Duration.between(startTime, endTime).toMinutes().toDouble() / 60.0
+
+        val restTime = AccountSharedPreference.getRestTime()
+        hoursWorked -= restTime
+
+        if (hoursWorked <= 0) return "0.00"
+
+        val monthlySalary = AccountSharedPreference.getUserMonthlySalary()
+        val workDays = AccountSharedPreference.getWorkDay()
+        if (workDays <= 0) return "0.00"
+
+        val dailySalary = monthlySalary.toDouble() / workDays
+        val hourlyRate = dailySalary / hoursWorked
+
+        return String.format("%.2f", hourlyRate)
+    }
+
 }
