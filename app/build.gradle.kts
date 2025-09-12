@@ -16,8 +16,11 @@ android {
         applicationId = "com.example.niuma_clock"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+
+        // Version code schema:
+        // "1.2.3"          -> 1020300
+        versionCode = 1010000
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -1,5 +1,6 @@
 package com.example.niuma_clock.ui
 
+import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,10 +43,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.niuma_clock.R
+import com.example.niuma_clock.storage.AccountSharedPreference
 import com.example.niuma_clock.ui.icon.Settings
 import com.example.niuma_clock.ui.theme.Niuma_clockTheme
+import com.example.niuma_clock.utils.HolidayUtils.calculateWorkedHours
+import com.example.niuma_clock.utils.HolidayUtils.isTodayWorkDay
 import com.example.niuma_clock.utils.numRoller.NumericRoller
+import com.example.niuma_clock.utils.numRoller.NumericRollerDouble
 import kotlinx.coroutines.delay
+import java.time.Duration
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
@@ -80,6 +89,7 @@ fun HomeScreenContainer(
     }
 }
 
+@SuppressLint("DefaultLocale")
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,15 +119,50 @@ fun HomeUi(
         actionIconContentColor = Color(blue)
     )
 
-    var number by remember { mutableIntStateOf(12) }
-    LaunchedEffect(key1 = Unit) {
-        val changes = listOf(8, 5, 4, 15, 24, 3)
-        delay(1000)
+    var earnedToday by remember { mutableStateOf("0.00") }
+    var hoursLeft by remember { mutableIntStateOf(0) }
+    var minutesLeft by remember { mutableIntStateOf(0) }
+    var secondsLeft by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        val formatter = DateTimeFormatter.ofPattern("H:mm")
+        val startTimeStr = AccountSharedPreference.getUserGoToWork()
+        val endTimeStr = AccountSharedPreference.getUserAfterWork()
+        val restTime = AccountSharedPreference.getRestTime()
+
+        val startTime = try { LocalTime.parse(startTimeStr, formatter) } catch (e: Exception) { null }
+        val endTime = try { LocalTime.parse(endTimeStr, formatter) } catch (e: Exception) { null }
+
+        val monthlySalary = AccountSharedPreference.getUserMonthlySalary()
+        val workDays = AccountSharedPreference.getWorkDay()
+        val dailySalary = if (workDays > 0) monthlySalary.toDouble() / workDays else 0.0
+
         while (true) {
-            changes.forEach {
-                number = it
-                delay(2000)
+            val now = LocalTime.now()
+
+            if (!isTodayWorkDay()) {
+                earnedToday = "0.00"
+                hoursLeft = 0
+                minutesLeft = 0
+                secondsLeft = 0
+            } else if (startTime != null && endTime != null && dailySalary > 0) {
+                val totalHours = Duration.between(startTime, endTime).toMinutes().toDouble() / 60.0 - restTime
+                val workedHours = calculateWorkedHours(startTime, now, restTime)
+
+                val earned = if (workedHours > 0) dailySalary / totalHours * workedHours else 0.0
+                earnedToday = String.format("%.2f", earned)
+
+                val remaining = Duration.between(now, endTime)
+                if (!remaining.isNegative) {
+                    val secs = remaining.seconds
+                    hoursLeft = (secs / 3600).toInt()
+                    minutesLeft = ((secs % 3600) / 60).toInt()
+                    secondsLeft = (secs % 60).toInt()
+                } else {
+                    hoursLeft = 0; minutesLeft = 0; secondsLeft = 0
+                }
             }
+
+            delay(1000)
         }
     }
 
@@ -200,24 +245,8 @@ fun HomeUi(
                     .padding(end = 20.dp, bottom = 28.dp)
                     .wrapContentSize(Alignment.Center)
             )
-            NumericRoller(
-                number = 306,
-                fontSize = 60,
-                textColor = Color(yellow)
-            )
-            Text(
-                text = ".",
-                color = Color(yellow),
-                style = TextStyle(
-                    fontFamily = chineseFort,
-                    fontSize=30.sp
-                ),
-                modifier = Modifier
-                    .padding(bottom = 28.dp)
-                    .wrapContentSize(Alignment.Center)
-            )
-            NumericRoller(
-                number = number,
+            NumericRollerDouble(
+                number = earnedToday.toDoubleOrNull() ?: 0.0,
                 fontSize = 60,
                 textColor = Color(yellow)
             )
@@ -260,74 +289,10 @@ fun HomeUi(
                 .fillMaxWidth()
                 .wrapContentSize(Alignment.Center)
         )
-        Row (
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            modifier = Modifier
-                .fillMaxWidth()
-        ) {
-            Column (
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .size(100.dp, 100.dp)
-                    .padding(top = 20.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color.White
-                    )
-            ) {
-                NumericRoller(
-                    number = number, fontSize = 30, textColor = Color.Black,
-                    modifier = Modifier.padding(top = 5.dp, bottom = 5.dp))
-                Text(
-                    text = "时",
-                    color = Color(blue),
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                    ),
-                )
-            }
-            Column (
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .size(100.dp, 100.dp)
-                    .padding(top = 20.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color.White
-                    )
-            ) {
-                NumericRoller(
-                    number = 6, fontSize = 30, textColor = Color.Black,
-                    modifier = Modifier.padding(top = 5.dp, bottom = 5.dp))
-                Text(
-                    text = "分",
-                    color = Color(blue),
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                    ),
-                )
-            }
-            Column (
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .size(100.dp, 100.dp)
-                    .padding(top = 20.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color.White
-                    )
-            ) {
-                NumericRoller(
-                    number = 6, fontSize = 30, textColor = Color.Black,
-                    modifier = Modifier.padding(top = 5.dp, bottom = 5.dp))
-                Text(
-                    text = "秒",
-                    color = Color(blue),
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                    ),
-                )
-            }
+        Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+            TimeBox(hoursLeft, "时", chineseFort, blue)
+            TimeBox(minutesLeft, "分", chineseFort, blue)
+            TimeBox(secondsLeft, "秒", chineseFort, blue)
         }
         Column (
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -429,6 +394,25 @@ fun HomeUi(
                 )
             }
         }
+    }
+}
+
+@Composable
+fun TimeBox(value: Int, label: String, font: FontFamily, colorInt: Int) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .size(100.dp, 100.dp)
+            .padding(top = 20.dp)
+            .background(shape = RoundedCornerShape(8.dp), color = Color.White)
+    ) {
+        NumericRoller(
+            number = value,
+            fontSize = 30,
+            textColor = Color.Black,
+            modifier = Modifier.padding(top = 5.dp, bottom = 5.dp)
+        )
+        Text(text = label, color = Color(colorInt), style = TextStyle(fontFamily = font))
     }
 }
 

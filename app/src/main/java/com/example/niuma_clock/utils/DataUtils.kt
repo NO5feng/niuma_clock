@@ -6,6 +6,7 @@ import androidx.annotation.RequiresApi
 import com.example.niuma_clock.storage.AccountSharedPreference
 import com.example.niuma_clock.storage.HolidayDay
 import com.example.niuma_clock.storage.HolidayLocalStore
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -178,6 +179,69 @@ object HolidayUtils {
         val hourlyRate = dailySalary / hoursWorked
 
         return String.format("%.2f", hourlyRate)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun calculateWorkedHours(
+        startTime: LocalTime,
+        now: LocalTime,
+        restHours: Float,
+        lunchStart: LocalTime = LocalTime.of(12, 0) // 默认午休从12:00开始
+    ): Double {
+        val lunchEnd = lunchStart.plusHours(restHours.toLong())
+        val rawWorkedMinutes = Duration.between(startTime, now).toMinutes().coerceAtLeast(0)
+
+        val effectiveWorkedMinutes = when {
+            now.isBefore(lunchStart) -> rawWorkedMinutes
+            now.isBefore(lunchEnd) -> Duration.between(startTime, lunchStart).toMinutes()
+            else -> rawWorkedMinutes - Duration.between(lunchStart, lunchEnd).toMinutes()
+        }
+
+        return effectiveWorkedMinutes.toDouble() / 60.0
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun isTodayWorkDay(): Boolean {
+        val today = LocalDate.now()
+        val userSystem = AccountSharedPreference.getUserSystem() ?: "双休"
+
+        val monthData = HolidayLocalStore.loadMonth(today.year, today.monthValue).orEmpty()
+        val dayInfo = monthData.find { it.day == today.dayOfMonth }
+        val weekday = today.dayOfWeek.value // 1=Mon ... 7=Sun
+
+        return when (userSystem) {
+            "双休" -> {
+                when (dayInfo?.status) {
+                    0, 2 -> true   // 工作日/补班
+                    1, 3 -> false  // 周末休息/法定假
+                    else -> weekday in 1..5
+                }
+            }
+            "单休" -> {
+                when (dayInfo?.status) {
+                    0, 2 -> true
+                    1 -> weekday != 7   // 周六上班，周日休
+                    3 -> false
+                    else -> weekday != 7
+                }
+            }
+            "核动力牛马" -> {
+                when (dayInfo?.status) {
+                    0, 2 -> true
+                    1 -> true          // 周末也上班
+                    3 -> false
+                    else -> true
+                }
+            }
+            else -> {
+                // 默认按双休算
+                when (dayInfo?.status) {
+                    0, 2 -> true
+                    1, 3 -> false
+                    else -> weekday in 1..5
+                }
+            }
+        }
     }
 
 }
