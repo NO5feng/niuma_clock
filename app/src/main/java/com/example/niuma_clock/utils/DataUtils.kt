@@ -65,8 +65,20 @@ object HolidayUtils {
     @RequiresApi(Build.VERSION_CODES.O)
     fun getNextHolidayDaysStr(): String {
         val today = LocalDate.now()
-        val currentMonthDays = HolidayLocalStore.loadMonth(today.year, today.monthValue)
-        val nextMonthDays = HolidayLocalStore.loadMonth(today.year, today.monthValue + 1)
+        val nowTime = LocalTime.now()
+
+        val endTimeStr = AccountSharedPreference.getUserAfterWork()
+        val formatter = DateTimeFormatter.ofPattern("H:mm")
+        val endTime = try { LocalTime.parse(endTimeStr, formatter) } catch (e: Exception) { null }
+
+        val startDate = if (endTime != null && nowTime.isAfter(endTime)) {
+            today.plusDays(1)
+        } else {
+            today
+        }
+
+        val currentMonthDays = HolidayLocalStore.loadMonth(startDate.year, startDate.monthValue)
+        val nextMonthDays = HolidayLocalStore.loadMonth(startDate.year, startDate.monthValue + 1)
 
         if (currentMonthDays == null && nextMonthDays == null) return "-"
 
@@ -86,7 +98,7 @@ object HolidayUtils {
         }
 
         val nextHoliday = allDays
-            .filter { !LocalDate.of(it.year, it.month, it.day).isBefore(today) }
+            .filter { !LocalDate.of(it.year, it.month, it.day).isBefore(startDate) }
             .firstOrNull { isRestDay(it) }
 
         return nextHoliday?.let {
