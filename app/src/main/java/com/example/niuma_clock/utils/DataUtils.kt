@@ -149,18 +149,26 @@ object HolidayUtils {
     @SuppressLint("DefaultLocale")
     @RequiresApi(Build.VERSION_CODES.O)
     fun calculateEarnedSalary(): String {
-        val workDays = AccountSharedPreference.getWorkDay()
+        val today = LocalDate.now()
+        val year = today.year
+        val month = today.monthValue
+        val monthData = HolidayLocalStore.loadMonth(year, month) ?: return "0.00"
+
+        // 本月总工作日（status == 0 或 status == 2 视为工作日）
+        val totalWorkDays = monthData.count { it.status == 0 || it.status == 2 }
+        if (totalWorkDays <= 0) return "0.00"
+
+        // 月薪 & 日薪
         val monthlySalary = AccountSharedPreference.getUserMonthlySalary()
+        val dailySalary = monthlySalary.toDouble() / totalWorkDays
 
-        if (workDays <= 0) return "0.00"
+        val passedWorkDays = monthData.count { day ->
+            val date = LocalDate.of(day.year, day.month, day.day)
+            date.isBefore(today) && (day.status == 0 || day.status == 2)
+        }
 
-        val today = LocalDate.now().dayOfMonth
-        val daysWorked = today - 1
-
-        val dailySalary = monthlySalary.toDouble() / workDays
-        val earned = dailySalary * daysWorked
-
-        return String.format("%.2f", earned)
+        val earned = dailySalary * passedWorkDays
+        return String.format(Locale.getDefault(), "%.2f", earned)
     }
 
     /**
