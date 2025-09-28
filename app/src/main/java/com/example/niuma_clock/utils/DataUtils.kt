@@ -71,6 +71,7 @@ object HolidayUtils {
         val formatter = DateTimeFormatter.ofPattern("H:mm")
         val endTime = try { LocalTime.parse(endTimeStr, formatter) } catch (e: Exception) { null }
 
+        // 如果已经下班，从明天开始算
         val startDate = if (endTime != null && nowTime.isAfter(endTime)) {
             today.plusDays(1)
         } else {
@@ -86,14 +87,17 @@ object HolidayUtils {
         val userSystem = AccountSharedPreference.getUserSystem() ?: "双休"
 
         fun isRestDay(day: HolidayDay): Boolean {
+            if (day.status == 2) return false
+            if (day.status == 3) return true
+
             val date = LocalDate.of(day.year, day.month, day.day)
             val weekday = date.dayOfWeek.value // 1=Mon ... 7=Sun
 
             return when (userSystem) {
-                "双休" -> day.isCountryHoliday() || weekday == 6 || weekday == 7
-                "单休" -> day.isCountryHoliday() || weekday == 7
-                "核动力牛马 (不休息)" -> day.isCountryHoliday()
-                else -> day.isCountryHoliday() || weekday == 6 || weekday == 7
+                "双休" -> day.status == 1 || weekday == 6 || weekday == 7
+                "单休" -> day.status == 1 || weekday == 7
+                "核动力牛马 (不休息)" -> day.status == 1  // 仅国家节假日算休息，status==1(周末休息日) 保留
+                else -> day.status == 1 || weekday == 6 || weekday == 7
             }
         }
 
