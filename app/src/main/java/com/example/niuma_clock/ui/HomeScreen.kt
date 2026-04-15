@@ -24,12 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -43,40 +37,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.example.niuma_clock.R
-import com.example.niuma_clock.storage.AccountSharedPreference
+import com.example.niuma_clock.ui.home.HomeUiState
 import com.example.niuma_clock.ui.icon.Settings
 import com.example.niuma_clock.ui.theme.Niuma_clockTheme
-import com.example.niuma_clock.utils.HolidayUtils.calculateWorkedHours
-import com.example.niuma_clock.utils.HolidayUtils.isTodayWorkDay
 import com.example.niuma_clock.utils.numRoller.NumericRoller
 import com.example.niuma_clock.utils.numRoller.NumericRollerDouble
-import kotlinx.coroutines.delay
-import java.time.Duration
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeScreenContainer(
-    loading: Boolean,
+    uiState: HomeUiState,
     onClickSettings: () -> Unit,
-    todayText: String,
-    hourlyWageText: String,
-    holidayText: String,
-    paySalaryDayText: Int,
-    monthlyIncomeText: String,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         HomeUi(
             onClickSettings = onClickSettings,
-            todayText = todayText,
-            hourlyWageText = hourlyWageText,
-            holidayText = holidayText,
-            paySalaryDayText = paySalaryDayText,
-            monthlyIncomeText = monthlyIncomeText
+            uiState = uiState
         )
 
-        if (loading) {
+        if (uiState.loading) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -95,11 +74,7 @@ fun HomeScreenContainer(
 @Composable
 fun HomeUi(
     onClickSettings:() -> Unit,
-    todayText: String,
-    hourlyWageText: String,
-    holidayText: String = "-",
-    paySalaryDayText: Int,
-    monthlyIncomeText: String = "0",
+    uiState: HomeUiState,
 ) {
     val context = LocalContext.current
     // Text
@@ -118,53 +93,6 @@ fun HomeUi(
         navigationIconContentColor = Color(blue),
         actionIconContentColor = Color(blue)
     )
-
-    var earnedToday by remember { mutableStateOf("0.00") }
-    var hoursLeft by remember { mutableIntStateOf(0) }
-    var minutesLeft by remember { mutableIntStateOf(0) }
-    var secondsLeft by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        val formatter = DateTimeFormatter.ofPattern("H:mm")
-        val startTimeStr = AccountSharedPreference.getUserGoToWork()
-        val endTimeStr = AccountSharedPreference.getUserAfterWork()
-        val restTime = AccountSharedPreference.getRestTime()
-
-        val startTime = try { LocalTime.parse(startTimeStr, formatter) } catch (e: Exception) { null }
-        val endTime = try { LocalTime.parse(endTimeStr, formatter) } catch (e: Exception) { null }
-
-        val monthlySalary = AccountSharedPreference.getUserMonthlySalary()
-        val workDays = AccountSharedPreference.getWorkDay()
-        val dailySalary = if (workDays > 0) monthlySalary.toDouble() / workDays else 0.0
-
-        while (true) {
-            val now = LocalTime.now()
-
-            if (!isTodayWorkDay()) {
-                earnedToday = "0.00"
-                hoursLeft = 0
-                minutesLeft = 0
-                secondsLeft = 0
-            } else if (startTime != null && endTime != null && dailySalary > 0) {
-                val totalHours = Duration.between(startTime, endTime).toMinutes().toDouble() / 60.0 - restTime
-                val workedHours = calculateWorkedHours(startTime, now, restTime)
-
-                val earned = if (workedHours > 0) dailySalary / totalHours * workedHours else 0.0
-                earnedToday = String.format("%.2f", earned)
-
-                val remaining = Duration.between(now, endTime)
-                if (!remaining.isNegative) {
-                    val secs = remaining.seconds
-                    hoursLeft = (secs / 3600).toInt()
-                    minutesLeft = ((secs % 3600) / 60).toInt()
-                    secondsLeft = (secs % 60).toInt()
-                } else {
-                    hoursLeft = 0; minutesLeft = 0; secondsLeft = 0
-                }
-            }
-
-            delay(1000)
-        }
-    }
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -204,7 +132,7 @@ fun HomeUi(
             colors = topAppBarColors
         )
         Text(
-            text = todayText,
+            text = uiState.todayText,
             color = Color.White,
             style = TextStyle(
                 fontFamily = chineseFort,
@@ -246,7 +174,7 @@ fun HomeUi(
                     .wrapContentSize(Alignment.Center)
             )
             NumericRollerDouble(
-                number = earnedToday.toDoubleOrNull() ?: 0.0,
+                number = uiState.earnedToday.toDoubleOrNull() ?: 0.0,
                 fontSize = 60,
                 textColor = Color(yellow)
             )
@@ -267,7 +195,7 @@ fun HomeUi(
                     .padding()
             )
             Text(
-                text = "￥$hourlyWageText",
+                text = "￥${uiState.hourlyWageText}",
                 color = Color(yellow),
                 style = TextStyle(
                     fontFamily = chineseFort,
@@ -290,9 +218,9 @@ fun HomeUi(
                 .wrapContentSize(Alignment.Center)
         )
         Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
-            TimeBox(hoursLeft, "时", chineseFort, blue)
-            TimeBox(minutesLeft, "分", chineseFort, blue)
-            TimeBox(secondsLeft, "秒", chineseFort, blue)
+            TimeBox(uiState.hoursLeft, "时", chineseFort, blue)
+            TimeBox(uiState.minutesLeft, "分", chineseFort, blue)
+            TimeBox(uiState.secondsLeft, "秒", chineseFort, blue)
         }
         Column (
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -324,7 +252,7 @@ fun HomeUi(
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "$holidayText  天",
+                    text = "${uiState.holidayText}  天",
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -354,7 +282,7 @@ fun HomeUi(
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "$paySalaryDayText  天",
+                    text = "${uiState.paySalaryDayText}  天",
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -384,7 +312,7 @@ fun HomeUi(
                         .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
                 )
                 Text(
-                    text = "￥ $monthlyIncomeText",
+                    text = "￥ ${uiState.monthlyIncomeText}",
                     style = TextStyle(
                         fontFamily = chineseFort,
                         fontSize=18.sp
@@ -423,9 +351,11 @@ fun MainPreview() {
     Niuma_clockTheme {
         HomeUi(
             onClickSettings = {},
-            todayText = "",
-            hourlyWageText = "50",
-            paySalaryDayText = 9,
+            uiState = HomeUiState(
+                todayText = "",
+                hourlyWageText = "50",
+                paySalaryDayText = 9
+            )
         )
     }
 }

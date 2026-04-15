@@ -67,6 +67,7 @@ fun DialogMoney(
     val rightBorderColor = Color(blue)
 
     var moneyText by remember { mutableStateOf("") }
+    val parsedMoney = DialogInputRules.parseMonthlySalary(moneyText)
 
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -197,7 +198,8 @@ fun DialogMoney(
                                 width = 2.dp,
                                 color = rightBorderColor,
                             ),
-                            onClick = { onConfirm(moneyText.toInt()) }
+                            enabled = parsedMoney != null,
+                            onClick = { parsedMoney?.let(onConfirm) }
                         ) {
                             Text(text = "确定", color = Color(blue))
                         }

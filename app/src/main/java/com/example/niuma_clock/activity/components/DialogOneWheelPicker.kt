@@ -15,13 +15,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,7 +52,6 @@ fun DialogOneWheelPicker(
 
     val leftBorderColor = Color(blue)
     val rightBorderColor = Color(blue)
-    var result: Any by remember { mutableStateOf(1) }
 
     val titleText: String
     val options: List<String>
@@ -73,6 +67,9 @@ fun DialogOneWheelPicker(
         val restTime = AccountSharedPreference.getRestTime()
         startIndex = options.indexOfFirst { it.toFloat() == restTime }
             .takeIf { it >= 0 } ?: 0
+    }
+    val result = remember(type, options, startIndex) {
+        mutableStateOf(DialogInputRules.initialPickerResult(type, options, startIndex))
     }
 
     Dialog(
@@ -114,7 +111,7 @@ fun DialogOneWheelPicker(
                     size = DpSize(150.dp, 150.dp),
                     startIndex = startIndex,
                     onScrollFinished = { snappedIndex ->
-                        result = if (type == 0) {
+                        result.value = if (type == 0) {
                             options[snappedIndex].toInt()
                         } else {
                             options[snappedIndex].toFloat()
@@ -154,7 +151,7 @@ fun DialogOneWheelPicker(
                                 width = 2.dp,
                                 color = rightBorderColor,
                             ),
-                            onClick = { onConfirm(result) }
+                            onClick = { onConfirm(result.value) }
                         ) {
                             Text(text = "确定", color = Color(blue))
                         }

@@ -3,6 +3,7 @@ package com.example.niuma_clock.utils
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.example.niuma_clock.model.WorkConfig
 import com.example.niuma_clock.storage.AccountSharedPreference
 import com.example.niuma_clock.storage.HolidayDay
 import com.example.niuma_clock.storage.HolidayLocalStore
@@ -79,31 +80,20 @@ object HolidayUtils {
         }
 
         val currentMonthDays = HolidayLocalStore.loadMonth(startDate.year, startDate.monthValue)
-        val nextMonthDays = HolidayLocalStore.loadMonth(startDate.year, startDate.monthValue + 1)
+        val (nextYear, nextMonth) = HolidayRules.nextMonth(startDate.year, startDate.monthValue)
+        val nextMonthDays = HolidayLocalStore.loadMonth(nextYear, nextMonth)
 
         if (currentMonthDays == null && nextMonthDays == null) return "-"
 
         val allDays = (currentMonthDays.orEmpty() + nextMonthDays.orEmpty())
         val userSystem = AccountSharedPreference.getUserSystem() ?: "双休"
 
-        fun isRestDay(day: HolidayDay): Boolean {
-            if (day.status == 2) return false
-            if (day.status == 3) return true
-
-            val date = LocalDate.of(day.year, day.month, day.day)
-            val weekday = date.dayOfWeek.value // 1=Mon ... 7=Sun
-
-            return when (userSystem) {
-                "双休" -> day.status == 1 || weekday == 6 || weekday == 7
-                "单休" -> day.status == 1 || weekday == 7
-                "核动力牛马 (不休息)" -> day.status == 1  // 仅国家节假日算休息，status==1(周末休息日) 保留
-                else -> day.status == 1 || weekday == 6 || weekday == 7
-            }
-        }
-
         val nextHoliday = allDays
             .filter { !LocalDate.of(it.year, it.month, it.day).isBefore(startDate) }
-            .firstOrNull { isRestDay(it) }
+            .firstOrNull {
+                val weekday = LocalDate.of(it.year, it.month, it.day).dayOfWeek.value
+                HolidayRules.isRestDay(it.status, weekday, userSystem)
+            }
 
         return nextHoliday?.let {
             ChronoUnit.DAYS.between(today, LocalDate.of(it.year, it.month, it.day)).toString()
@@ -133,12 +123,7 @@ object HolidayUtils {
             val dayInfo = monthData?.find { it.day == nextSalaryDate.dayOfMonth }
             val weekday = nextSalaryDate.dayOfWeek.value
 
-            val isHoliday = when (userSystem) {
-                "双休" -> dayInfo?.isCountryHoliday() ?: (weekday == 6 || weekday == 7)
-                "单休" -> dayInfo?.isCountryHoliday() ?: (weekday == 7)
-                "核动力牛马 (不休息)" -> dayInfo?.isCountryHoliday() ?: false
-                else -> dayInfo?.isCountryHoliday() ?: (weekday == 6 || weekday == 7)
-            }
+            val isHoliday = HolidayRules.isSalaryHoliday(dayInfo?.isCountryHoliday(), weekday, userSystem)
 
             if (!isHoliday) break
             nextSalaryDate = nextSalaryDate.minusDays(1)
@@ -156,23 +141,18 @@ object HolidayUtils {
         val today = LocalDate.now()
         val year = today.year
         val month = today.monthValue
-        val monthData = HolidayLocalStore.loadMonth(year, month) ?: return "0.00"
+        val monthData = HolidayLocalStore.loadMonth(year, month).orEmpty()
+        val config = WorkConfig(
+            monthlySalary = AccountSharedPreference.getUserMonthlySalary(),
+            workDays = AccountSharedPreference.getWorkDay(),
+            startTime = AccountSharedPreference.getUserGoToWork().orEmpty(),
+            endTime = AccountSharedPreference.getUserAfterWork().orEmpty(),
+            restTimeHours = AccountSharedPreference.getRestTime(),
+            userSystem = AccountSharedPreference.getUserSystem(),
+            paySalaryDay = AccountSharedPreference.getPaySalaryDay()
+        )
 
-        // 本月总工作日（status == 0 或 status == 2 视为工作日）
-        val totalWorkDays = monthData.count { it.status == 0 || it.status == 2 }
-        if (totalWorkDays <= 0) return "0.00"
-
-        // 月薪 & 日薪
-        val monthlySalary = AccountSharedPreference.getUserMonthlySalary()
-        val dailySalary = monthlySalary.toDouble() / totalWorkDays
-
-        val passedWorkDays = monthData.count { day ->
-            val date = LocalDate.of(day.year, day.month, day.day)
-            date.isBefore(today) && (day.status == 0 || day.status == 2)
-        }
-
-        val earned = dailySalary * passedWorkDays
-        return String.format(Locale.getDefault(), "%.2f", earned)
+        return WorkMetrics.monthlyEarnedSalary(config, today, monthData)
     }
 
     /**
@@ -181,28 +161,19 @@ object HolidayUtils {
     @SuppressLint("DefaultLocale")
     @RequiresApi(Build.VERSION_CODES.O)
     fun calculateHourlyRate(): String {
-        val startTimeStr = AccountSharedPreference.getUserGoToWork()
-        val endTimeStr = AccountSharedPreference.getUserAfterWork()
-
-        val formatter = DateTimeFormatter.ofPattern("H:mm")
-        val startTime = try { LocalTime.parse(startTimeStr, formatter) } catch (e: Exception) { return "0.00" }
-        val endTime = try { LocalTime.parse(endTimeStr, formatter) } catch (e: Exception) { return "0.00" }
-
-        var hoursWorked = java.time.Duration.between(startTime, endTime).toMinutes().toDouble() / 60.0
-
-        val restTime = AccountSharedPreference.getRestTime()
-        hoursWorked -= restTime
-
-        if (hoursWorked <= 0) return "0.00"
-
-        val monthlySalary = AccountSharedPreference.getUserMonthlySalary()
-        val workDays = AccountSharedPreference.getWorkDay()
-        if (workDays <= 0) return "0.00"
-
-        val dailySalary = monthlySalary.toDouble() / workDays
-        val hourlyRate = dailySalary / hoursWorked
-
-        return String.format("%.2f", hourlyRate)
+        val today = LocalDate.now()
+        val monthData = HolidayLocalStore.loadMonth(today.year, today.monthValue).orEmpty()
+        val config = WorkConfig(
+            monthlySalary = AccountSharedPreference.getUserMonthlySalary(),
+            workDays = AccountSharedPreference.getWorkDay(),
+            startTime = AccountSharedPreference.getUserGoToWork().orEmpty(),
+            endTime = AccountSharedPreference.getUserAfterWork().orEmpty(),
+            restTimeHours = AccountSharedPreference.getRestTime(),
+            userSystem = AccountSharedPreference.getUserSystem(),
+            paySalaryDay = AccountSharedPreference.getPaySalaryDay()
+        )
+        val estimatedWorkDays = WorkMetrics.estimatedWorkDays(config, today, monthData)
+        return WorkMetrics.hourlyRate(config, estimatedWorkDays)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -212,16 +183,7 @@ object HolidayUtils {
         restHours: Float,
         lunchStart: LocalTime = LocalTime.of(12, 0) // 默认午休从12:00开始
     ): Double {
-        val lunchEnd = lunchStart.plusHours(restHours.toLong())
-        val rawWorkedMinutes = Duration.between(startTime, now).toMinutes().coerceAtLeast(0)
-
-        val effectiveWorkedMinutes = when {
-            now.isBefore(lunchStart) -> rawWorkedMinutes
-            now.isBefore(lunchEnd) -> Duration.between(startTime, lunchStart).toMinutes()
-            else -> rawWorkedMinutes - Duration.between(lunchStart, lunchEnd).toMinutes()
-        }
-
-        return effectiveWorkedMinutes.toDouble() / 60.0
+        return HolidayRules.calculateWorkedHours(startTime, now, restHours, lunchStart)
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -233,39 +195,7 @@ object HolidayUtils {
         val dayInfo = monthData.find { it.day == today.dayOfMonth }
         val weekday = today.dayOfWeek.value // 1=Mon ... 7=Sun
 
-        return when (userSystem) {
-            "双休" -> {
-                when (dayInfo?.status) {
-                    0, 2 -> true   // 工作日/补班
-                    1, 3 -> false  // 周末休息/法定假
-                    else -> weekday in 1..5
-                }
-            }
-            "单休" -> {
-                when (dayInfo?.status) {
-                    0, 2 -> true
-                    1 -> weekday != 7   // 周六上班，周日休
-                    3 -> false
-                    else -> weekday != 7
-                }
-            }
-            "核动力牛马" -> {
-                when (dayInfo?.status) {
-                    0, 2 -> true
-                    1 -> true          // 周末也上班
-                    3 -> false
-                    else -> true
-                }
-            }
-            else -> {
-                // 默认按双休算
-                when (dayInfo?.status) {
-                    0, 2 -> true
-                    1, 3 -> false
-                    else -> weekday in 1..5
-                }
-            }
-        }
+        return HolidayRules.isWorkDay(dayInfo?.status, weekday, userSystem)
     }
 
 }

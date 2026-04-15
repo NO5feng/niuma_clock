@@ -7,6 +7,7 @@ object AccountSharedPreference: ZSharedPreference(module = "Account") {
     private const val KEY_USER_AFTER_WORK_DATE = "user_after_work_date"
     private const val KEY_USER_WORKING_SYSTEM = "user_working_system"
     private const val KEY_DATA_MONTH = "data_month"
+    private const val KEY_DATA_YEAR = "data_year"
     private const val KEY_PAY_SALARY_DAY = "pay_salary_day"
     private const val KEY_WORK_DAY = "work_day"
     private const val KEY_REST_TIME = "rest_time"
@@ -57,6 +58,14 @@ object AccountSharedPreference: ZSharedPreference(module = "Account") {
 
     fun setMonthData(month: Int) {
         setIntValue(KEY_DATA_MONTH, month)
+    }
+
+    fun getDataYear(): Int {
+        return getIntValue(KEY_DATA_YEAR, 0)
+    }
+
+    fun setDataYear(year: Int) {
+        setIntValue(KEY_DATA_YEAR, year)
     }
 
     fun getPaySalaryDay(): Int {
