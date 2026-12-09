@@ -1,9 +1,7 @@
 package com.example.niuma_clock.utils
 
-import java.time.Duration
 import java.time.LocalTime
 import java.time.YearMonth
-import kotlin.math.roundToLong
 
 object HolidayRules {
     private const val SYSTEM_TWO_DAY_OFF = "双休"
@@ -62,17 +60,7 @@ object HolidayRules {
         restHours: Float,
         lunchStart: LocalTime = LocalTime.of(12, 0)
     ): Double {
-        val restMinutes = (restHours * 60).roundToLong().coerceAtLeast(0)
-        val lunchEnd = lunchStart.plusMinutes(restMinutes)
-        val rawWorkedMinutes = Duration.between(startTime, now).toMinutes().coerceAtLeast(0)
-
-        val effectiveWorkedMinutes = when {
-            now.isBefore(lunchStart) -> rawWorkedMinutes
-            now.isBefore(lunchEnd) -> Duration.between(startTime, lunchStart).toMinutes()
-            else -> rawWorkedMinutes - restMinutes
-        }
-
-        return effectiveWorkedMinutes.toDouble() / 60.0
+        return WorkShift.paidWorkSeconds(startTime, now, WorkShift.asBreakSeconds(restHours), lunchStart) / 3600.0
     }
 
     fun nextMonth(year: Int, month: Int): Pair<Int, Int> {

@@ -23,9 +23,9 @@ class HomeViewModelTest {
         )
 
         assertEquals("100.00", state.earnedToday)
-        assertEquals(4, state.hoursLeft)
-        assertEquals(0, state.minutesLeft)
-        assertEquals(0, state.secondsLeft)
+        assertEquals(4, state.countdown.hoursLeft)
+        assertEquals(0, state.countdown.minutesLeft)
+        assertEquals(0, state.countdown.secondsLeft)
     }
 
     @Test
@@ -45,8 +45,26 @@ class HomeViewModelTest {
         )
 
         assertEquals("0.00", state.earnedToday)
-        assertEquals(0, state.hoursLeft)
-        assertEquals(0, state.minutesLeft)
-        assertEquals(0, state.secondsLeft)
+        assertEquals(0, state.countdown.hoursLeft)
+        assertEquals(0, state.countdown.minutesLeft)
+        assertEquals(0, state.countdown.secondsLeft)
+    }
+
+    @Test
+    fun `home earnings stay in step across an entire workday`() {
+        val config = WorkConfig(4200, 21, "9:00", "18:00", 1f, "双休", 5)
+        val expected = listOf(
+            LocalTime.of(8, 59, 59) to "0.00",
+            LocalTime.of(9, 0, 1) to "0.01",
+            LocalTime.of(9, 1) to "0.42",
+            LocalTime.NOON to "75.00",
+            LocalTime.of(12, 59, 59) to "75.00",
+            LocalTime.of(13, 0, 1) to "75.01",
+            LocalTime.of(18, 0) to "200.00",
+            LocalTime.of(23, 0) to "200.00"
+        )
+        expected.forEach { (time, amount) ->
+            assertEquals("home amount at $time", amount, HomeViewModel.buildTickerState(config, true, time).earnedToday)
+        }
     }
 }

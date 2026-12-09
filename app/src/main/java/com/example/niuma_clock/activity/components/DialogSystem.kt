@@ -16,16 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import com.example.niuma_clock.ui.ClockHandwriting
+import com.example.niuma_clock.ui.ClockCard
+import com.example.niuma_clock.ui.ClockBlue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
-import com.example.niuma_clock.R
 import com.example.niuma_clock.ui.theme.Niuma_clockTheme
 
 @RequiresApi(Build.VERSION_CODES.O)
@@ -35,14 +32,12 @@ fun DialogSystem(
     onConfirm: (String) -> Unit,
     onCancel: () -> Unit
 ) {
-    val context = LocalContext.current
-    val blue = ContextCompat.getColor(context, R.color.deepBlue)
-    val chineseFort = FontFamily(Font(R.font.text_font_chinese, FontWeight.Normal))
+    val handwriting = ClockHandwriting
 
 
     ModalBottomSheet(
         onDismissRequest = onCancel,
-        containerColor = Color.White
+        containerColor = ClockCard
     ) {
         Box(
             modifier = Modifier
@@ -62,9 +57,9 @@ fun DialogSystem(
                 ) {
                     Text(
                         text = "双休",
-                        color = Color(blue),
+                        color = ClockBlue,
                         style = TextStyle(
-                            fontFamily = chineseFort,
+                            fontFamily = handwriting,
                             fontSize = 18.sp
                         )
                     )
@@ -79,9 +74,9 @@ fun DialogSystem(
                 ) {
                     Text(
                         text = "单休",
-                        color = Color(blue),
+                        color = ClockBlue,
                         style = TextStyle(
-                            fontFamily = chineseFort,
+                            fontFamily = handwriting,
                             fontSize = 18.sp
                         )
                     )
@@ -96,9 +91,9 @@ fun DialogSystem(
                 ) {
                     Text(
                         text = "核动力牛马 (不休息)",
-                        color = Color(blue),
+                        color = ClockBlue,
                         style = TextStyle(
-                            fontFamily = chineseFort,
+                            fontFamily = handwriting,
                             fontSize = 18.sp
                         )
                     )

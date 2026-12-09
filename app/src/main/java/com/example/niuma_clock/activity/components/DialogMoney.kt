@@ -32,9 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import com.example.niuma_clock.ui.ClockHandwriting
+import com.example.niuma_clock.ui.ClockCard
+import com.example.niuma_clock.ui.ClockBlue
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -50,21 +50,20 @@ fun DialogMoney(
     onConfirm: (Int) -> Unit, onCancel: () -> Unit
 ) {
     val context = LocalContext.current
-    val blue = ContextCompat.getColor(context, R.color.deepBlue)
     val grey = ContextCompat.getColor(context, R.color.grey)
     val textGrey = ContextCompat.getColor(context, R.color.textGrey)
-    val chineseFort = FontFamily(Font(R.font.text_font_chinese, FontWeight.Normal))
+    val handwriting = ClockHandwriting
 
     val leftBtnColor = ButtonDefaults.buttonColors(
-        containerColor = Color(blue)
+        containerColor = ClockBlue
     )
 
     val rightBtnColor = ButtonDefaults.buttonColors(
-        containerColor = Color.White
+        containerColor = ClockCard
     )
 
-    val leftBorderColor = Color(blue)
-    val rightBorderColor = Color(blue)
+    val leftBorderColor = ClockBlue
+    val rightBorderColor = ClockBlue
 
     var moneyText by remember { mutableStateOf("") }
     val parsedMoney = DialogInputRules.parseMonthlySalary(moneyText)
@@ -88,7 +87,7 @@ fun DialogMoney(
                 .clip(
                     RoundedCornerShape(15.dp, 15.dp, 15.dp, 15.dp)
                 )
-                .background(Color.White)
+                .background(ClockCard)
                 .imePadding()
         ) {
             Column(
@@ -101,7 +100,7 @@ fun DialogMoney(
                 Text(
                     text = "请输入血汗钱🐮",
                     style = TextStyle(
-                        fontFamily = chineseFort,
+                        fontFamily = handwriting,
                         fontSize=18.sp
                     ),
                     modifier = Modifier
@@ -128,7 +127,7 @@ fun DialogMoney(
                     Text(
                         text = "月薪：",
                         style = TextStyle(
-                            fontFamily = chineseFort,
+                            fontFamily = handwriting,
                             fontSize = 18.sp
                         ),
                         modifier = Modifier
@@ -146,7 +145,7 @@ fun DialogMoney(
                             unfocusedIndicatorColor = Color.Transparent,
                             focusedContainerColor = Color(grey),
                             unfocusedContainerColor = Color(grey),
-                            cursorColor = Color(blue),
+                            cursorColor = ClockBlue,
                             focusedLeadingIconColor = Color.Black,
                             unfocusedLeadingIconColor = Color.Black,
                             focusedPlaceholderColor = Color.Black,
@@ -155,11 +154,11 @@ fun DialogMoney(
                         placeholder = {
                             Text(
                                 text = "6000 ￥",
-                                style = TextStyle(fontFamily = chineseFort, color = Color(textGrey))
+                                style = TextStyle(fontFamily = handwriting, color = Color(textGrey))
                             )
                         },
                         textStyle = TextStyle(
-                            fontFamily = chineseFort,
+                            fontFamily = handwriting,
                             fontSize = 18.sp,
                             color = Color.Black
                         ),
@@ -201,7 +200,7 @@ fun DialogMoney(
                             enabled = parsedMoney != null,
                             onClick = { parsedMoney?.let(onConfirm) }
                         ) {
-                            Text(text = "确定", color = Color(blue))
+                            Text(text = "确定", color = ClockBlue)
                         }
                     }
                 }

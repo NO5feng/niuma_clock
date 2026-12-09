@@ -3,318 +3,102 @@ package com.example.niuma_clock.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import com.example.niuma_clock.R
-import com.example.niuma_clock.ui.theme.Niuma_clockTheme
 
 @Composable
 fun SettingsUi(
-    onClickMoney:() -> Unit, onClickDate:() -> Unit,
-    onClickSystem:() -> Unit, onClickPaySalary:() -> Unit, onClickRestTime:() -> Unit,
-    moneyText: String,
-    dateText: String,
-    systemText: String,
-    paySalaryDay: Int,
-    restTime: String,
-    previewHourlyWage: String,
-    previewDailyHours: String,
-    previewWorkDaySummary: String
+    onClickMoney: () -> Unit, onClickDate: () -> Unit,
+    onClickSystem: () -> Unit, onClickPaySalary: () -> Unit, onClickRestTime: () -> Unit,
+    moneyText: String, dateText: String, systemText: String, paySalaryDay: Int, restTime: String,
+    previewHourlyWage: String, previewDailyHours: String, previewWorkDaySummary: String,
+    onBack: () -> Unit
 ) {
-    val context = LocalContext.current
-    val chineseFort = FontFamily(Font(R.font.text_font_chinese, FontWeight.Normal))
-    val blue = ContextCompat.getColor(context, R.color.deepBlue)
-    val grey = ContextCompat.getColor(context, R.color.grey)
-    val scrollState = rememberScrollState()
-
-
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
-            .background(Color(blue))
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.cattle),
-            contentDescription = "Settings",
-            modifier = Modifier
-                .padding(top = 100.dp)
-                .size(150.dp)
-        )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .padding(start = 20.dp, end = 20.dp, top = 50.dp, bottom = 10.dp)
-                .fillMaxWidth()
-                .background(
-                    color = Color.White,
-                    shape = RoundedCornerShape(16.dp)
-                )
+    Column(Modifier.fillMaxSize().background(ClockPaper).statusBarsPadding().navigationBarsPadding()) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row (
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color(grey)
-                    )
-                    .clickable { onClickMoney() }
-            ) {
-                Text(
-                    text = "月薪：",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
-                )
-                Text(
-                    text = "$moneyText ￥",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
-                )
+            IconButton(onClick = onBack, modifier = Modifier.background(ClockBlueWash, CircleShape)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "返回", tint = ClockBlue)
             }
-
-            Row (
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 10.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color(grey)
-                    )
-                    .clickable { onClickPaySalary() }
-            ) {
-                Text(
-                    text = "发薪日：",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
-                )
-                Text(
-                    text = "$paySalaryDay 号",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
-                )
-            }
-
-            Row (
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color(grey)
-                    )
-                    .clickable { onClickDate() }
-            ) {
-                Text(
-                    text = "工作时间：",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
-                )
-                Text(
-                    text = dateText,
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
-                )
-            }
-
-            Row (
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 10.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color(grey)
-                    )
-                    .clickable { onClickRestTime() }
-            ) {
-                Text(
-                    text = "午休时间：",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
-                )
-                Text(
-                    text = "$restTime 小时",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
-                )
-            }
-
-            Row (
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 20.dp)
-                    .background(
-                        shape = RoundedCornerShape(8.dp), // 圆角形状
-                        color = Color(grey)
-                    )
-                    .clickable { onClickSystem() }
-            ) {
-                Text(
-                    text = "工作制度：",
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
-                )
-                Text(
-                    text = systemText,
-                    style = TextStyle(
-                        fontFamily = chineseFort,
-                        fontSize=18.sp
-                    ),
-                    modifier = Modifier
-                        .padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
-                )
-            }
-
+            Spacer(Modifier.width(10.dp))
+            ClockHeading("设置", Modifier.weight(1f))
+            Image(painterResource(R.drawable.horse), null, Modifier.size(39.dp))
         }
-
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 24.dp)
-                .fillMaxWidth()
-                .background(
-                    color = Color.White,
-                    shape = RoundedCornerShape(16.dp)
-                )
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(start = 18.dp, end = 18.dp, top = 5.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = "预估结果",
-                style = TextStyle(
-                    fontFamily = chineseFort,
-                    fontSize = 20.sp
-                ),
-                modifier = Modifier.padding(top = 20.dp, bottom = 8.dp)
-            )
-            Text(
-                text = "修改设置后，这里会同步更新",
-                style = TextStyle(
-                    fontFamily = chineseFort,
-                    fontSize = 14.sp,
-                    color = Color.Gray
-                ),
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
-            PreviewRow(label = "预计时薪", value = "￥$previewHourlyWage", grey = grey, font = chineseFort)
-            PreviewRow(label = "日工作时长", value = previewDailyHours, grey = grey, font = chineseFort)
-            PreviewRow(label = "计薪规则", value = previewWorkDaySummary, grey = grey, font = chineseFort)
+            ClockPanel(color = ClockNavy, borderColor = ClockNavy) {
+                ClockHeading("这份班值多少", color = ClockOnBlue)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    PreviewValue("预计时薪", "¥$previewHourlyWage", Modifier.weight(1f), highlight = true)
+                    PreviewValue("每日有效工时", previewDailyHours, Modifier.weight(1f))
+                }
+                HorizontalDivider(color = ClockOnBlue.copy(alpha = .18f))
+                Text(previewWorkDaySummary, color = ClockOnBlue, fontSize = 13.sp)
+            }
+            ClockPanel {
+                ClockHeading("工资")
+                PreferenceRow("月薪", "¥$moneyText", onClickMoney)
+                HorizontalDivider(color = ClockLine)
+                PreferenceRow("发薪日", "每月 $paySalaryDay 日", onClickPaySalary)
+            }
+            ClockPanel {
+                ClockHeading("班次")
+                PreferenceRow("工作时间", dateText, onClickDate)
+                HorizontalDivider(color = ClockLine)
+                PreferenceRow("午休时长", "${restTime.removeSuffix(".0")} 小时", onClickRestTime)
+                HorizontalDivider(color = ClockLine)
+                PreferenceRow("工作制度", systemText, onClickSystem)
+            }
         }
     }
 }
 
 @Composable
-private fun PreviewRow(label: String, value: String, grey: Int, font: FontFamily) {
+private fun PreviewValue(label: String, value: String, modifier: Modifier, highlight: Boolean = false) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(label, color = ClockOnBlue, fontSize = 13.sp)
+        Text(value, color = if (highlight) ClockGold else ClockOnBlue, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun PreferenceRow(label: String, value: String, onClick: () -> Unit) {
     Row(
-        horizontalArrangement = Arrangement.SpaceBetween,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 8.dp)
-            .background(
-                shape = RoundedCornerShape(8.dp),
-                color = Color(grey)
-            )
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = "$label：",
-            style = TextStyle(
-                fontFamily = font,
-                fontSize = 18.sp
-            ),
-            modifier = Modifier.padding(top = 15.dp, bottom = 15.dp, start = 15.dp)
-        )
-        Text(
-            text = value,
-            style = TextStyle(
-                fontFamily = font,
-                fontSize = 18.sp
-            ),
-            modifier = Modifier.padding(top = 15.dp, bottom = 15.dp, end = 15.dp)
-        )
+        Text(label, color = ClockInk, fontSize = 15.sp, modifier = Modifier.weight(1f).padding(end = 9.dp))
+        Text(value, color = ClockBlue, fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1.3f))
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = ClockMuted, modifier = Modifier.size(19.dp))
     }
 }
 
 @Preview(showBackground = true)
 @Composable
-fun SettingsPreview() {
-    Niuma_clockTheme {
-        SettingsUi(
-            onClickMoney = {},
-            onClickDate = {},
-            onClickSystem = {},
-            onClickPaySalary = {},
-            onClickRestTime = {},
-            moneyText = "9999",
-            dateText = "9:00 - 18:00",
-            systemText = "双休",
-            restTime = "2",
-            paySalaryDay = 5,
-            previewHourlyWage = "25.00",
-            previewDailyHours = "8.0 小时",
-            previewWorkDaySummary = "按 21 天计薪"
-        )
-    }
+private fun SettingsPreview() {
+    SettingsUi({}, {}, {}, {}, {}, "3000", "9:00 - 18:00", "双休", 5, "2.0", "18.63", "7.0 小时",
+        "按本月预计 23 天计薪（双休）", onBack = {})
 }

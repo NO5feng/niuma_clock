@@ -6,6 +6,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
@@ -29,7 +30,10 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         installSplashScreen()
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        )
         setContent {
             Niuma_clockTheme {
                 val uiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
@@ -40,6 +44,7 @@ class SettingsActivity : ComponentActivity() {
                 val showRestTimeDialog = remember { mutableStateOf(false) }
 
                 SettingsUi(
+                    onBack = { finish() },
                     onClickMoney = { showMoneyDialog.value = true },
                     onClickDate = { showDateDialog.value = true },
                     onClickSystem = { showSystemDialog.value = true },

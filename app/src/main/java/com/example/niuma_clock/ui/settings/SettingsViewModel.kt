@@ -21,6 +21,9 @@ class SettingsViewModel : ViewModel() {
     }
 
     fun updateWorkingTime(startTime: String, endTime: String) {
+        val start = WorkMetrics.parseTime(startTime) ?: return
+        val end = WorkMetrics.parseTime(endTime) ?: return
+        if (end <= start) return
         AccountSharedPreference.setUserGoToWork(startTime)
         AccountSharedPreference.setUserAfterWork(endTime)
         reload()
@@ -47,15 +50,7 @@ class SettingsViewModel : ViewModel() {
 
     private fun buildState(): SettingsUiState {
         val previewDate = LocalDate.now()
-        val config = WorkConfig(
-            monthlySalary = AccountSharedPreference.getUserMonthlySalary(),
-            workDays = AccountSharedPreference.getWorkDay(),
-            startTime = AccountSharedPreference.getUserGoToWork().orEmpty(),
-            endTime = AccountSharedPreference.getUserAfterWork().orEmpty(),
-            restTimeHours = AccountSharedPreference.getRestTime(),
-            userSystem = AccountSharedPreference.getUserSystem(),
-            paySalaryDay = AccountSharedPreference.getPaySalaryDay()
-        )
+        val config = AccountSharedPreference.loadWorkConfig()
         val holidayDays = HolidayLocalStore.loadMonth(previewDate.year, previewDate.monthValue).orEmpty()
         return SettingsUiState(
             config = config,

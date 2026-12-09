@@ -37,4 +37,8 @@ class DialogInputRulesTest {
 
         assertEquals(1.5f, result)
     }
+
+    @Test fun `overflowing salary is rejected`() {
+        assertNull(DialogInputRules.parseMonthlySalary("99999999999999"))
+    }
 }

@@ -21,20 +21,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import com.example.niuma_clock.ui.ClockHandwriting
+import com.example.niuma_clock.ui.ClockCard
+import com.example.niuma_clock.ui.ClockBlue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.content.ContextCompat
 import com.commandiron.wheel_picker_compose.core.WheelTextPicker
-import com.example.niuma_clock.R
 import com.example.niuma_clock.storage.AccountSharedPreference
 import com.example.niuma_clock.ui.theme.Niuma_clockTheme
 
@@ -43,15 +40,13 @@ fun DialogOneWheelPicker(
     type: Int = 0,
     onConfirm: (Any) -> Unit, onCancel: () -> Unit
 ) {
-    val context = LocalContext.current
-    val blue = ContextCompat.getColor(context, R.color.deepBlue)
-    val chineseFort = FontFamily(Font(R.font.text_font_chinese, FontWeight.Normal))
+    val handwriting = ClockHandwriting
 
-    val leftBtnColor = ButtonDefaults.buttonColors(containerColor = Color(blue))
-    val rightBtnColor = ButtonDefaults.buttonColors(containerColor = Color.White)
+    val leftBtnColor = ButtonDefaults.buttonColors(containerColor = ClockBlue)
+    val rightBtnColor = ButtonDefaults.buttonColors(containerColor = ClockCard)
 
-    val leftBorderColor = Color(blue)
-    val rightBorderColor = Color(blue)
+    val leftBorderColor = ClockBlue
+    val rightBorderColor = ClockBlue
 
     val titleText: String
     val options: List<String>
@@ -84,7 +79,7 @@ fun DialogOneWheelPicker(
                 .clip(
                     RoundedCornerShape(15.dp, 15.dp, 15.dp, 15.dp)
                 )
-                .background(Color.White)
+                .background(ClockCard)
                 .imePadding()
         ) {
             Column(
@@ -97,7 +92,7 @@ fun DialogOneWheelPicker(
                 Text(
                     text = titleText,
                     style = TextStyle(
-                        fontFamily = chineseFort,
+                        fontFamily = handwriting,
                         fontSize = 18.sp
                     ),
                     modifier = Modifier
@@ -107,7 +102,7 @@ fun DialogOneWheelPicker(
                 WheelTextPicker(
                     texts = options,
                     rowCount = 3,
-                    style = TextStyle(fontFamily = chineseFort, color = Color(blue)),
+                    style = TextStyle(fontFamily = handwriting, color = ClockBlue),
                     size = DpSize(150.dp, 150.dp),
                     startIndex = startIndex,
                     onScrollFinished = { snappedIndex ->
@@ -153,7 +148,7 @@ fun DialogOneWheelPicker(
                             ),
                             onClick = { onConfirm(result.value) }
                         ) {
-                            Text(text = "确定", color = Color(blue))
+                            Text(text = "确定", color = ClockBlue)
                         }
                     }
                 }

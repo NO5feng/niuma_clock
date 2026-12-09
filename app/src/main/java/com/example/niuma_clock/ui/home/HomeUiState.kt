@@ -5,7 +5,7 @@ data class HomeUiState(
     val todayText: String = "",
     val hourlyWageText: String = "0.00",
     val holidayText: String = "-",
-    val paySalaryDayText: Int = 0,
+    val paySalaryDayText: Int? = null,
     val monthlyIncomeText: String = "0.00",
     val earnedToday: String = "0.00",
     val hoursLeft: Int = 0,

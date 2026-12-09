@@ -1,5 +1,7 @@
 package com.example.niuma_clock.storage
 
+import com.example.niuma_clock.model.WorkConfig
+
 object AccountSharedPreference: ZSharedPreference(module = "Account") {
     private const val KEY_USER_MONTHLY_SALARY = "user_monthly_salary"
     private const val KEY_USER_WORKING_HOURS = "user_working_hours"
@@ -11,6 +13,16 @@ object AccountSharedPreference: ZSharedPreference(module = "Account") {
     private const val KEY_PAY_SALARY_DAY = "pay_salary_day"
     private const val KEY_WORK_DAY = "work_day"
     private const val KEY_REST_TIME = "rest_time"
+
+    fun loadWorkConfig(): WorkConfig = WorkConfig(
+        monthlySalary = getUserMonthlySalary(),
+        workDays = getWorkDay(),
+        startTime = getUserGoToWork().orEmpty(),
+        endTime = getUserAfterWork().orEmpty(),
+        restTimeHours = getRestTime(),
+        userSystem = getUserSystem(),
+        paySalaryDay = getPaySalaryDay()
+    )
 
     fun getUserMonthlySalary(): Int {
         return getIntValue(KEY_USER_MONTHLY_SALARY, 3000)
